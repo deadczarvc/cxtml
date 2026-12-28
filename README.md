@@ -45,7 +45,7 @@ Every document valid under App. F XTML (profile `kimi`) is valid cXTML.
 | `grammar/` | normative rules (`RULES.md`) and ABNF (`cxtml.abnf`); App. F vs cXTML origin marked per rule |
 | `profiles/` | per-profile vocabulary, GENERATED from the validator |
 | `validator/` | published snapshot of the upstream reference validator, pinned by `SOURCE.lock` (status: `validator/SNAPSHOT.md`) |
-| `native/cxtml-validate/` | native Rust validator and codec (no interpreter at runtime): scanner, literal regions, profiles, routing v2, v2 dictionaries, message rules; `cxtml-validate` and `cxtml-codec` binaries |
+| `native/cxtml-validate/` | native Rust validator and codec (no interpreter at runtime): scanner, literal regions, profiles, routing v2, v2 dictionaries, message rules, RFC-0015 `--deck` mode; `cxtml-validate` and `cxtml-codec` binaries |
 | `corpus/valid`, `corpus/invalid` | conformance cards, one `.expect.json` verdict per card |
 | `validator/codec.py` | reference codec (stdlib): one AST, a text renderer and a K3 token renderer, `parse` for both |
 | `tests/` | conformance runner (`test_conformance.py`), dialect rules (`test_dialects.py`), codec round trips and differential checks (`test_codec.py`) |
@@ -63,6 +63,7 @@ python tools/sanitize_scan.py           # 0 hits
 python tools/dialect.py examples/delegation-card.xtml --declared xtml-card   # dialect decision + declaration check
 cargo build --release --manifest-path native/cxtml-validate/Cargo.toml
 native/cxtml-validate/target/release/cxtml-validate examples/delegation-card.xtml --profile delegation --strict
+native/cxtml-validate/target/release/cxtml-validate deck.xml --deck --profile delegation --strict --allow-no-routing
 ```
 
 The mirror is a snapshot, not a live copy. `tools/sync_validator.py` proves the published bytes against

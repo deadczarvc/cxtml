@@ -23,11 +23,11 @@ static RE_BIDI: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\p{Bidi_Control}
 static RE_IGNORABLE: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"\p{Default_Ignorable_Code_Point}").unwrap());
 static RE_PUNCT_CHAR: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^[\p{P}\p{S}\s]$").unwrap());
-static RE_PUNCT_RUN: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"[\p{P}\p{S}\s]+").unwrap());
+pub(crate) static RE_PUNCT_RUN: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"[\p{P}\p{S}\s]+").unwrap());
 static RE_MARKER_IN_VALUE: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"\[open\]|\[close\]|\[end_of_msg\]").unwrap());
 static RE_ATTR_LOOSE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"[\w.-]+\s*=").unwrap());
-static RE_SCOPE_PATH: LazyLock<Regex> = LazyLock::new(|| {
+pub(crate) static RE_SCOPE_PATH: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(r"[A-Za-z]:[\\/][^\s,;«»]+|[\w.\-]+[\\/][\w.\-\\/]*").unwrap()
 });
 static RE_DESTRUCTIVE: LazyLock<Regex> = LazyLock::new(|| {
@@ -89,7 +89,7 @@ fn pos(text: &str, idx: usize) -> String {
     format!("строка {}, столбец {}", line, col)
 }
 
-fn stub_shape(body: &str) -> bool {
+pub(crate) fn stub_shape(body: &str) -> bool {
     let text = meaningful(body);
     if text.is_empty() {
         return false;
@@ -225,7 +225,7 @@ fn home_components() -> Option<Vec<String>> {
 }
 
 /// None = acceptable path; Some(reason) = complaint.
-fn path_complaint(raw: &str) -> Option<String> {
+pub(crate) fn path_complaint(raw: &str) -> Option<String> {
     let rp = raw.trim_matches(|c| matches!(c, '`' | '"' | '\'' | ' '));
     if !has_printable(rp) {
         return Some("в пути нет ни одного печатаемого символа".into());
@@ -1004,7 +1004,7 @@ fn json_error_like_python(raw: &str, err: &serde_json::Error) -> String {
     )
 }
 
-fn routing_complaint(content: &BTreeMap<String, String>) -> Option<String> {
+pub(crate) fn routing_complaint(content: &BTreeMap<String, String>) -> Option<String> {
     let raw = match content.get("routing") {
         Some(v) => v,
         None => {
@@ -1270,7 +1270,7 @@ fn v2_seed_policy(body: &str) -> Option<String> {
     None
 }
 
-fn v2_complaints(content: &BTreeMap<String, String>) -> Vec<String> {
+pub(crate) fn v2_complaints(content: &BTreeMap<String, String>) -> Vec<String> {
     let mut bad = Vec::new();
     if let Some(body) = content.get("loop-class") {
         if let Some(m) = v2_loop_class(&meaningful(body)) {
@@ -1422,7 +1422,7 @@ fn attr_map(attrs: &BTreeMap<String, String>) -> BTreeMap<String, String> {
     attrs.clone()
 }
 
-fn message_complaints(rep: &ScanReport) -> Vec<String> {
+pub(crate) fn message_complaints(rep: &ScanReport) -> Vec<String> {
     if rep.root.as_deref() != Some("message") {
         return vec![format!(
             "корневой элемент «{}» — сообщение обязано начинаться с «message»",
@@ -1711,7 +1711,7 @@ pub struct Outcome {
     pub stderr: String,
 }
 
-fn profile_vocab(profile: &str) -> HashSet<String> {
+pub(crate) fn profile_vocab(profile: &str) -> HashSet<String> {
     let mut set: HashSet<String> = HashSet::new();
     match profile {
         "delegation" => {

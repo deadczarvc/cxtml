@@ -27,6 +27,7 @@ fn main() -> ExitCode {
             return ExitCode::from(2);
         }
     };
+    let text = text.replace("\r\n", "\n").replace('\r', "\n");
     let doc = match codec::parse_text(&text) {
         Ok(d) => d,
         Err(e) => {

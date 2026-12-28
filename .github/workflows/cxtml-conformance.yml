@@ -43,3 +43,11 @@ jobs:
           native/cxtml-validate/target/release/cxtml-validate /tmp/roundtrip.xtml --profile delegation --strict
       - name: Native --man parity smoke
         run: native/cxtml-validate/target/release/cxtml-validate --man task | grep -q "назначение"
+      - name: Native deck mode smoke
+        run: |
+          {
+            printf '<?xml version="1.0"?><astra_laptop_delegation_deck><xtml_cards validator_cmd="x delegation"><xtml_card id="example"><![CDATA[';
+            cat examples/delegation-card.xtml;
+            printf ']]></xtml_card></xtml_cards></astra_laptop_delegation_deck>';
+          } > /tmp/deck.xml
+          native/cxtml-validate/target/release/cxtml-validate /tmp/deck.xml --deck --profile delegation --strict

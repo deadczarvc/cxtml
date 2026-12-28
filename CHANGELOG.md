@@ -1,5 +1,19 @@
 # Changelog
 
+## Global upgrade follow-up (2026-12-28, `v1.1.1`)
+
+- Native `--deck` mode: `cxtml-validate <deck.xml> --deck --profile delegation [--strict] [--allow-no-routing]`
+  validates RFC-0015 delegation decks without an interpreter: XML envelope, `xtml_card` CDATA spans, unique card ids,
+  task/card id identity, closed vocabulary, routing v2, canon-v2 dictionaries, message/doc/kimi profiles, and explicit
+  historical compatibility (`--allow-no-routing` downgrades only the missing-routing diagnostic to a warning;
+  report paths outside the home contour stay warnings as in the deck contract). [F/A: differential against
+  `tools/cxtml_deck.py`: 548 runs (182 corpus/example decks across `strict`/`allow-no-routing` variants plus the two
+  live decks), 0 mismatches in exit code, stdout and stderr. Also verified in a fail-closed watcher smoke: a valid
+  live deck passed validation, a bad-phase deck and broken XML failed validation, an `.ps1` executable was rejected
+  before validation.]
+- Newline normalization: native CLI reads CRLF/CR input as LF exactly like Python `read_text` (fixes fenced-block
+  parity on Windows-written decks).
+
 ## Global upgrade (2026-12-28, `v1.1.0`)
 
 - Literal-aware dialect detection: `tools/dialect.py` now shares the reference validator's literal-region scanner

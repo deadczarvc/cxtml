@@ -6,14 +6,15 @@
 //! rc: 0 valid; 1 advisory (kimi/any, or strict dictionary warnings); 2 invalid/usage.
 //! The Python engine stays the reference for differential conformance.
 
-use cxtml_validate::{man, validate};
+use cxtml_validate::{deck, man, validate};
 use std::io::Read;
 use std::process::ExitCode;
 
 const PROFILES: &[&str] = &["delegation", "kimi", "message", "doc", "any"];
+const DECK_PROFILES: &[&str] = &["delegation", "kimi", "message", "doc"];
 
 fn usage() -> &'static str {
-    "usage: cxtml-validate <file|-> [--profile delegation|kimi|message|doc|any] [--strict] [--allow-no-routing]"
+    "usage: cxtml-validate <file|-> [--profile delegation|kimi|message|doc|any] [--strict] [--allow-no-routing] [--deck]"
 }
 
 fn print_man(profile: Option<&str>, tag: Option<&str>) -> ExitCode {
@@ -54,6 +55,7 @@ fn main() -> ExitCode {
     let mut profile_arg: Option<String> = None;
     let mut strict = false;
     let mut allow_no_routing = false;
+    let mut deck_mode = false;
     let mut man: Option<Option<String>> = None;
     let mut i = 0usize;
     while i < argv.len() {
@@ -74,6 +76,7 @@ fn main() -> ExitCode {
             }
             "--strict" => strict = true,
             "--allow-no-routing" => allow_no_routing = true,
+            "--deck" => deck_mode = true,
             "--man" => {
                 if let Some(next) = argv.get(i + 1) {
                     if !next.starts_with("--") {
@@ -158,6 +161,34 @@ fn main() -> ExitCode {
             }
         }
     };
+
+    // Python Path.read_text/TextIOWrapper uses universal newlines: CRLF and lone CR become LF.
+    let text = text.replace("\r\n", "\n").replace('\r', "\n");
+
+    if deck_mode {
+        if !DECK_PROFILES.contains(&profile.as_str()) {
+            eprintln!("error: cxtml engine unavailable: unknown cXTML profile {}", profile);
+            return ExitCode::from(2);
+        }
+        let res = deck::validate_deck(&text, strict, allow_no_routing, &profile);
+        let errors = res.diagnostics.iter().filter(|d| d.severity == "error").count();
+        let warnings = res
+            .diagnostics
+            .iter()
+            .filter(|d| d.severity == "warning")
+            .count();
+        for d in &res.diagnostics {
+            eprintln!("{} {}: {}", d.severity.to_uppercase(), d.code, d.message);
+        }
+        println!(
+            "{} cards | ok={} | errors={} warnings={}",
+            res.cards, res.ok, errors, warnings
+        );
+        if res.advisory {
+            println!("advisory: profile kimi checks the original K3 format, not a delegation card");
+        }
+        return ExitCode::from(if res.ok { 0 } else { 1 });
+    }
 
     let outcome = validate::validate_text(&text, &profile, strict, allow_no_routing);
     print!("{}", outcome.stdout);
