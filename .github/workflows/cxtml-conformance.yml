@@ -23,3 +23,23 @@ jobs:
         run: python -m unittest discover tests -v
       - name: Sanitization gate
         run: python tools/sanitize_scan.py
+
+  native:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Build native validator and codec
+        run: cargo build --release --manifest-path native/cxtml-validate/Cargo.toml
+      - name: Native validator smoke
+        run: |
+          native/cxtml-validate/target/release/cxtml-validate examples/delegation-card.xtml --profile delegation --strict
+          if native/cxtml-validate/target/release/cxtml-validate corpus/invalid/routing-missing.xtml --profile delegation; then
+            echo "negative control unexpectedly passed"; exit 1
+          fi
+      - name: Native codec round-trip
+        run: |
+          native/cxtml-validate/target/release/cxtml-codec examples/delegation-card.xtml text > /tmp/roundtrip.xtml
+          native/cxtml-validate/target/release/cxtml-validate /tmp/roundtrip.xtml --profile delegation --strict
+      - name: Native --man parity smoke
+        run: native/cxtml-validate/target/release/cxtml-validate --man task | grep -q "назначение"

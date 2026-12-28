@@ -1,12 +1,20 @@
-DEFAULT LICENSING, PENDING THE OWNER'S DECISION
+cXTML licensing
+===============
 
-Code (tools/, tests/, validator/):          SPDX-License-Identifier: Apache-2.0
-Specification text (spec/, grammar/, profiles/, README.md, CHANGELOG.md, corpus/, examples/):
-                                            SPDX-License-Identifier: CC-BY-4.0
+Copyright (c) the cXTML contributors.
 
-Full license texts, to be added verbatim before any publication:
-  https://www.apache.org/licenses/LICENSE-2.0.txt
-  https://creativecommons.org/licenses/by/4.0/legalcode.txt
+This repository is licensed by artifact kind:
 
-The XTML notation itself originates in the Kimi K3 technical report (arXiv 2607.24653, Appendix F) and the
-reference encoder encoding_k3.py by Moonshot AI; those works remain under their own terms.
+- Code — `tools/`, `tests/`, `validator/`, `native/`, `.github/` — is licensed under the
+  Apache License, Version 2.0. Full text: `LICENSES/Apache-2.0.txt` (SPDX: Apache-2.0).
+- Specification text and corpus — `spec/`, `grammar/`, `profiles/`, `docs/`, `corpus/`,
+  `examples/`, `README.md`, `CHANGELOG.md` — is licensed under the Creative Commons
+  Attribution 4.0 International License. Full text: `LICENSES/CC-BY-4.0.txt`
+  (SPDX: CC-BY-4.0).
+
+The XTML notation itself originates in the Kimi K3 technical report (arXiv 2607.24653,
+Appendix F) and the reference encoder encoding_k3.py by Moonshot AI; those works remain
+under their own terms. encoding_k3.py is not redistributed here.
+
+Third-party dependencies of the native Rust crate (`regex`, `serde_json`, and transitive
+crates) remain under their own licenses as recorded in `native/cxtml-validate/Cargo.lock`.

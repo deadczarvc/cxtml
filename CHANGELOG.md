@@ -1,5 +1,22 @@
 # Changelog
 
+## Global upgrade (2026-12-28, `v1.1.0`)
+
+- Literal-aware dialect detection: `tools/dialect.py` now shares the reference validator's literal-region scanner
+  (`_next_marker`, `LITERAL_OPEN`, `_literal_end`); a reserved card marker inside a closed CommonMark code span or
+  fenced block is text, not structure, and angle tags inside the same regions are text too. Unclosed openers still
+  escape nothing. New fixtures `examples/xml-quoted-card-marker.xml` and `examples/xml-fenced-card-marker.xml`;
+  `spec/DIALECTS.md` rule 3.5 and gap 6.1 updated. [F/A: `tests/test_dialects.py`; 58 tests OK, skipped=1]
+- Native Rust validator and codec in `native/cxtml-validate/`: binaries `cxtml-validate` and `cxtml-codec` implement
+  the scanner, literal regions, profiles `delegation | message | doc | kimi | any`, routing v2, the five canon-v2
+  section dictionaries, message correlation rules, the full `--man` index/article registry, and the text/K3 codec AST
+  renderers. No interpreter at runtime. [F/A: differential against the Python reference: validator 364 runs (base and
+  `--strict`), 0 exit-code mismatches, 0 missing expected reasons, 0 output differences after JSON error wording is
+  mapped to Python `json` phrasing; `--man` 19 cases exact-match; codec 364 runs (`text` and `k3`), 0 exact-output
+  mismatches.]
+- Public presentation: full Apache-2.0 and CC-BY-4.0 texts under `LICENSES/`, license scope in `LICENSE`, and a native
+  crate job in `.github/workflows/cxtml-conformance.yml`. [F/A: CI workflow build + smoke; repository gates 58 tests OK]
+
 ## cXTML/1.0 (2026-10-03, `v1.0.0`)
 
 - Rules and ABNF for the text form, each rule marked App. F, reference encoder, or cXTML extension.

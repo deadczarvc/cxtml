@@ -44,9 +44,11 @@ whose claims are unmarked.
    family is absent. [F/B]
 4. Neither token family present means `unknown`. That is a refusal, not a pass: "there is nothing to check" must not be
    reported as "everything is fine". [F/A: measured refusal message of the card validator on a marker-free text]
-5. Knowing the limit of this rule is part of using it: detection reads raw text, so a marker spelling quoted inside a
-   code span still counts as a structural token. A document that quotes `[open]` before its first angle tag is
-   detected as a card even if the author meant XML. Recorded as a gap in §6. [F/B]
+5. Detection shares the card validator's literal-region scanner. A closed CommonMark code span or fenced block
+   containing `[open]`, `[sep]`, `[close]` or `[end_of_msg]` is text, not structure; an unclosed opener escapes
+   nothing. Angle tags inside those same closed literal regions are also text, so a document that quotes `[open]`
+   before its first real XML tag is detected as XML. [F/A: `tools/dialect.py` imports `_next_marker`, `LITERAL_OPEN`
+   and `_literal_end` from the mirrored validator; code-span, backtick-fence and tilde-fence fixtures]
 
 ## 4. The declaration rule
 
@@ -71,17 +73,19 @@ whose claims are unmarked.
 | a card with `[open]…[close]` but a phase outside the shipped vocabulary | card validator, `delegation` | exit 2, the offending value and the accepted list printed |
 | plain prose with no markers and no tags | none | refused: dialect undetermined, "silent OK is forbidden" |
 | an XML document declared `xtml-card` | card validator, `delegation` | exit 2, "no XTML element in the document"; and the declaration check also refuses the mismatch |
-| an XML document with `[open]` quoted before its first tag | card validator (by §3.5) | exit 2: the quote is read as structure, which is why the declaration is mandatory |
+| an XML document with `[open]` quoted before its first tag | XML well-formedness (by §3.5) | exit 0 when the XML is well formed; the quote is text, and the declaration is still compared |
 | a malformed XML document declared `xml-doc` | the well-formedness gate in `tools/dialect.py` | exit 1, `well_formed: false` and the parser's own message; a clean `xml-doc` verdict is not reachable |
 
 [F/A: the first three rows were measured with the mirrored validator and `tools/dialect.py`; the fourth follows from
-the detection rule and is recorded as a gap, not as a tested behaviour; the fifth was measured on
+the literal-aware detection rule and the `examples/xml-quoted-card-marker.xml` fixture; the fifth was measured on
 `corpus/invalid/xml-malformed.xml` (exit 1) against the well-formed control `examples/xml-doc-card.xml` (exit 0)]
 
 ## 6. Gaps recorded, not hidden
 
-1. Detection is quote-blind (§3.5): a marker inside a literal region counts as a structural token. Closing this needs a
-   detection pass that shares the validator's literal-region scanner; today it does not exist in either engine. [F/B]
+1. The original plugin detection was quote-blind; the SANDBOX detector now shares the validator's literal scanner.
+   Closed code spans/fences no longer masquerade as structure. Angle tags outside literal regions keep the plugin's
+   raw-text behaviour, including tags inside XML attributes and comments; this is not an XML-tokenizing detector.
+   The upstream plugin still needs the same implementation and declaration comparison, not merely this document. [F/A]
 2. The mirrored validator implements the card dialect only. `xml-doc` is checked for well-formedness by the standard
    library parser in `tools/dialect.py`, which is exactly the contract of that dialect (§2): a refusal with exit 1 on a
    malformed document, never a clean verdict. A schema, a namespace or a content model is not checked, because the

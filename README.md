@@ -45,6 +45,7 @@ Every document valid under App. F XTML (profile `kimi`) is valid cXTML.
 | `grammar/` | normative rules (`RULES.md`) and ABNF (`cxtml.abnf`); App. F vs cXTML origin marked per rule |
 | `profiles/` | per-profile vocabulary, GENERATED from the validator |
 | `validator/` | published snapshot of the upstream reference validator, pinned by `SOURCE.lock` (status: `validator/SNAPSHOT.md`) |
+| `native/cxtml-validate/` | native Rust validator and codec (no interpreter at runtime): scanner, literal regions, profiles, routing v2, v2 dictionaries, message rules; `cxtml-validate` and `cxtml-codec` binaries |
 | `corpus/valid`, `corpus/invalid` | conformance cards, one `.expect.json` verdict per card |
 | `validator/codec.py` | reference codec (stdlib): one AST, a text renderer and a K3 token renderer, `parse` for both |
 | `tests/` | conformance runner (`test_conformance.py`), dialect rules (`test_dialects.py`), codec round trips and differential checks (`test_codec.py`) |
@@ -60,6 +61,8 @@ python tools/render_spec.py --check     # generated files match their sources
 python -m unittest discover tests -v    # every card gets its expected verdict
 python tools/sanitize_scan.py           # 0 hits
 python tools/dialect.py examples/delegation-card.xtml --declared xtml-card   # dialect decision + declaration check
+cargo build --release --manifest-path native/cxtml-validate/Cargo.toml
+native/cxtml-validate/target/release/cxtml-validate examples/delegation-card.xtml --profile delegation --strict
 ```
 
 The mirror is a snapshot, not a live copy. `tools/sync_validator.py` proves the published bytes against
@@ -72,5 +75,6 @@ The reference validator is maintained in Russian; its diagnostics are Russian, a
 
 ## Status
 
-cXTML/1.0, released 2026-10-03 as `v1.0.0`. Licenses are a DEFAULT pending the owner's decision: Apache-2.0 for code, CC-BY-4.0 for the
-specification text (see `LICENSE`).
+cXTML/1.0, released 2026-10-03 as `v1.0.0`. Global upgrade 2026-12-28 (literal-aware dialect detection and native
+Rust validator/codec). Code is licensed under Apache-2.0; specification text and corpus are licensed under CC-BY-4.0.
+Full license texts are in `LICENSES/Apache-2.0.txt` and `LICENSES/CC-BY-4.0.txt` (scope: `LICENSE`).

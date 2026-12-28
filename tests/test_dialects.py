@@ -61,6 +61,29 @@ class Detection(unittest.TestCase):
         self.assertEqual(found["basis"]["card_marker_at"], 2)
         self.assertEqual(found["basis"]["first_structural_token"], "[open]")
 
+    def test_quoted_card_marker_is_not_structure(self):
+        text = "quoted `[open]task[sep]` before <doc/>"
+        found = DIALECT.detect(text)
+        self.assertEqual(found["dialect"], "xml-doc")
+        self.assertIsNone(found["basis"]["card_marker_at"])
+
+    def test_fenced_card_markers_are_not_structure(self):
+        text = "~~~\n[open]task[sep]\n~~~\n<doc/>"
+        self.assertEqual(DIALECT.detect(text)["dialect"], "xml-doc")
+        text = "```\n[open]task[sep]\n```\n<doc/>"
+        self.assertEqual(DIALECT.detect(text)["dialect"], "xml-doc")
+
+    def test_marker_after_unclosed_literal_opener_is_structure(self):
+        self.assertEqual(DIALECT.detect("` [open]task[sep]")["dialect"], "xtml-card")
+
+    def test_xml_tag_inside_literal_is_not_structure(self):
+        self.assertEqual(DIALECT.detect("`<doc/>`\nplain")["dialect"], "unknown")
+        self.assertEqual(DIALECT.detect("```\n<doc/>\n```\n[open]task[sep]")["dialect"], "xtml-card")
+
+    def test_quoted_marker_in_delegation_body_does_not_precede_xml(self):
+        text = (ROOT / "corpus" / "valid" / "escape-code-span.xtml").read_text(encoding="utf-8")
+        self.assertEqual(DIALECT.detect(text)["dialect"], "xtml-card")
+
 
 class Declaration(unittest.TestCase):
     def test_unknown_is_refused_even_without_a_declaration(self):

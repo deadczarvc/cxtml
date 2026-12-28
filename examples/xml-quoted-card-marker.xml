@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- `[open]task[sep]` is a code span in an XML comment, not cXTML structure. -->
+<doc>
+  <note>The quoted marker precedes the root tag and is XML character data.</note>
+</doc>

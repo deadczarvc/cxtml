@@ -24,28 +24,53 @@ plugin `dsh-xtml`, `detectDialect`, 2026-10-22).
 `unknown` is a refusal, not a pass: a text with neither token is not a document of either dialect, and
 reporting it as valid would be the silent OK that spec/DIALECTS.md forbids.
 
-LIMIT: detection reads raw text, so a marker spelling quoted inside a code span still counts. That is
-stated in spec/DIALECTS.md as a known gap, not papered over here.
+Literal regions are ignored by the same scanner rule as the reference card validator: a closed CommonMark
+code span or fenced block containing a marker is text, not structure. An unclosed opener escapes nothing.
+XML angle tags inside those literal regions are likewise text; angle tags outside them retain the reference
+plugin's raw-text behaviour (including tags inside XML attributes and comments).
 """
 
 from __future__ import annotations
 
 import argparse
+import importlib.util
 import json
 import re
 import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
+# Load the reference scanner itself, not a second approximation of literal regions.
+_ENGINE_SPEC = importlib.util.spec_from_file_location(
+    "cxtml_reference_scanner", Path(__file__).resolve().parent.parent / "validator" / "validate.py"
+)
+_ENGINE = importlib.util.module_from_spec(_ENGINE_SPEC)
+_ENGINE_SPEC.loader.exec_module(_ENGINE)
+
 DIALECTS = ("xtml-card", "xml-doc", "unknown")
 CARD_RE = re.compile(r"\[(?:open|sep|close|end_of_msg)\]")
 ANGLE_RE = re.compile(r"</?[A-Za-z][A-Za-z0-9._:-]*(?=[\s/>])")
 
 
+def _next_angle(text: str, start: int) -> re.Match | None:
+    """First angle tag outside closed code spans/fences, using the reference literal scanner."""
+    i = start
+    while True:
+        angle = ANGLE_RE.search(text, i)
+        if not angle:
+            return None
+        lo = _ENGINE.LITERAL_OPEN.search(text, i)
+        if not lo or lo.start() >= angle.start():
+            return angle
+        end = _ENGINE._literal_end(text, lo)
+        i = lo.end() if end is None else end
+
+
 def detect(text: str) -> dict:
-    """Decision plus its basis: offsets of the first card marker and the first angle tag."""
-    card = CARD_RE.search(text or "")
-    angle = ANGLE_RE.search(text or "")
+    """Decision plus its basis: offsets of the first structural card marker and angle tag."""
+    text = text or ""
+    card = _ENGINE._next_marker(text, 0, [])
+    angle = _next_angle(text, 0)
     card_at = card.start() if card else -1
     angle_at = angle.start() if angle else -1
     if card_at < 0 and angle_at < 0:

@@ -1,0 +1,29 @@
+[package]
+name = "cxtml-validate"
+version = "0.1.0"
+edition = "2021"
+description = "Native cXTML/1.0 validator (port of deadczarvc/cxtml validator/validate.py, commit 38570d1)"
+license = "proprietary"
+
+[lib]
+name = "cxtml_validate"
+path = "src/lib.rs"
+
+[[bin]]
+name = "cxtml-validate"
+path = "src/main.rs"
+
+[[bin]]
+name = "cxtml-codec"
+path = "src/codec_main.rs"
+
+[dependencies]
+regex = "1.12.3"
+serde_json = "1.0.149"
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
