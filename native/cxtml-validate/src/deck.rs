@@ -23,6 +23,7 @@ pub struct DeckResult {
     pub advisory: bool,
     pub exit: i32,
     pub diagnostics: Vec<Diag>,
+    pub validator_cmd: String,
 }
 
 fn diag_sev(strict: bool) -> &'static str {
@@ -257,7 +258,7 @@ pub fn validate_deck(
                 code: "xml.parse",
                 message: e.to_string(),
             });
-            return finish(0, diagnostics, profile);
+            return finish(0, diagnostics, profile, String::new());
         }
     };
     let root_name = doc.root_element().tag_name().name();
@@ -298,7 +299,6 @@ pub fn validate_deck(
             String::new()
         }
     };
-    let _ = validator_cmd;
     let spans = card_spans(text);
     let mut ids: std::collections::HashSet<String> = std::collections::HashSet::new();
     for span in &spans {
@@ -427,10 +427,10 @@ pub fn validate_deck(
             }
         }
     }
-    finish(spans.len(), diagnostics, profile)
+    finish(spans.len(), diagnostics, profile, validator_cmd)
 }
 
-fn finish(cards: usize, diagnostics: Vec<Diag>, profile: &str) -> DeckResult {
+fn finish(cards: usize, diagnostics: Vec<Diag>, profile: &str, validator_cmd: String) -> DeckResult {
     let errors = diagnostics.iter().filter(|d| d.severity == "error").count();
     let advisory = profile == "kimi";
     let ok = errors == 0;
@@ -447,6 +447,7 @@ fn finish(cards: usize, diagnostics: Vec<Diag>, profile: &str) -> DeckResult {
         advisory,
         exit,
         diagnostics,
+        validator_cmd,
     }
 }
 

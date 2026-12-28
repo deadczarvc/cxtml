@@ -7,7 +7,9 @@
 //! The Python engine stays the reference for differential conformance.
 
 use cxtml_validate::{deck, man, validate};
-use std::io::Read;
+use serde_json::json;
+use std::fs::OpenOptions;
+use std::io::{Read, Write};
 use std::process::ExitCode;
 
 const PROFILES: &[&str] = &["delegation", "kimi", "message", "doc", "any"];
@@ -56,6 +58,7 @@ fn main() -> ExitCode {
     let mut strict = false;
     let mut allow_no_routing = false;
     let mut deck_mode = false;
+    let mut log_path: Option<String> = None;
     let mut man: Option<Option<String>> = None;
     let mut i = 0usize;
     while i < argv.len() {
@@ -77,6 +80,16 @@ fn main() -> ExitCode {
             "--strict" => strict = true,
             "--allow-no-routing" => allow_no_routing = true,
             "--deck" => deck_mode = true,
+            "--log" => match argv.get(i + 1) {
+                Some(p) => {
+                    log_path = Some(p.clone());
+                    i += 1;
+                }
+                None => {
+                    eprintln!("cxtml-validate: --log требует значение");
+                    return ExitCode::from(2);
+                }
+            },
             "--man" => {
                 if let Some(next) = argv.get(i + 1) {
                     if !next.starts_with("--") {
@@ -186,6 +199,45 @@ fn main() -> ExitCode {
         );
         if res.advisory {
             println!("advisory: profile kimi checks the original K3 format, not a delegation card");
+        }
+        if let Some(lp) = &log_path {
+            let diag_json = |d: &deck::Diag| {
+                json!({"severity": d.severity, "code": d.code, "message": d.message})
+            };
+            let all: Vec<_> = res.diagnostics.iter().map(diag_json).collect();
+            let errs: Vec<_> = res
+                .diagnostics
+                .iter()
+                .filter(|d| d.severity == "error")
+                .map(diag_json)
+                .collect();
+            let warns: Vec<_> = res
+                .diagnostics
+                .iter()
+                .filter(|d| d.severity == "warning")
+                .map(diag_json)
+                .collect();
+            let record = json!({
+                "profile": profile,
+                "strict": strict,
+                "cards": res.cards,
+                "ok": res.ok,
+                "advisory": res.advisory,
+                "exit": res.exit,
+                "errors": errs,
+                "warnings": warns,
+                "diagnostics": all,
+                "validator_cmd": res.validator_cmd,
+            });
+            let write_res = OpenOptions::new()
+                .create(true)
+                .append(true)
+                .open(lp)
+                .and_then(|mut f| writeln!(f, "{}", record));
+            if let Err(e) = write_res {
+                eprintln!("cxtml-validate: log write error: {}", e);
+                return ExitCode::from(2);
+            }
         }
         return ExitCode::from(if res.ok { 0 } else { 1 });
     }

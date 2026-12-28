@@ -1,5 +1,13 @@
 # Changelog
 
+## Global upgrade maintenance (2026-12-28, `v1.1.2`)
+
+- Native deck `--log FILE` JSONL parity with `cxtml_deck.py --log`: the record carries `profile`, `strict`, `cards`,
+  `ok`, `advisory`, `exit`, `errors`, `warnings`, `diagnostics` and `validator_cmd`. [F/A: differential over 30 decks
+  (corpus/example samples across profiles plus the two live decks), 0 mismatches in exit code and parsed log objects.]
+- CI actions updated to `actions/checkout@v7` and `actions/setup-python@v7` (both run on Node 24), removing the
+  Node.js 20 deprecation annotation.
+
 ## Global upgrade follow-up (2026-12-28, `v1.1.1`)
 
 - Native `--deck` mode: `cxtml-validate <deck.xml> --deck --profile delegation [--strict] [--allow-no-routing]`
