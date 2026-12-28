@@ -1,0 +1,12 @@
+#![dialect(Rust)]
+
+/// NEGATIVE CONTROL: the implementation rejects opening after root close,
+/// while the false spec drops the root_closed guard.
+pub fn open_tag_admitted(root_seen: u8, root_closed: u8, depth: u8, max_depth: u8, same_as_root: u8) -> bool
+    ensures { result ≡ specs.openTagAdmitted root_seen root_closed depth max_depth same_as_root }
+{
+    root_closed == 0
+        && !(depth == 0 && root_seen == 1)
+        && depth < max_depth
+        && !(0 < depth && same_as_root == 1)
+}

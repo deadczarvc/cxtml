@@ -42,6 +42,8 @@ Every document valid under App. F XTML (profile `kimi`) is valid cXTML.
 | `spec/DIALECTS.md` | extension: token markup vs angle tags, first-token detection, mandatory dialect declaration |
 | `spec/PLUGIN-CONTRACT.md` | extension: the validator and the generator as three small-schema tools; a false OK is forbidden |
 | `docs/A2A.md` | experience: the measured agent-to-agent registry, the owner's rule, and the measured root of a missing reflex |
+| `docs/INTEGRATIONS.md` | how an external parser or renderer adopts cXTML: literal regions, escaped spellings, token-mode separation, checklist |
+| `proofs/` | Lean 4 token-event parser/routing models and Rattle parser admission proofs with negative control; scope boundary and check commands |
 | `grammar/` | normative rules (`RULES.md`) and ABNF (`cxtml.abnf`); App. F vs cXTML origin marked per rule |
 | `profiles/` | per-profile vocabulary, GENERATED from the validator |
 | `validator/` | published snapshot of the upstream reference validator, pinned by `SOURCE.lock` (status: `validator/SNAPSHOT.md`) |
@@ -61,6 +63,8 @@ python tools/render_spec.py --check     # generated files match their sources
 python -m unittest discover tests -v    # every card gets its expected verdict
 python tools/sanitize_scan.py           # 0 hits
 python tools/dialect.py examples/delegation-card.xtml --declared xtml-card   # dialect decision + declaration check
+python tools/verify_substitution_map.py --show-expected   # historical map fingerprint
+lean proofs/lean/CxtmlParser.lean                           # token-event parser model proofs (Lean 4 core)
 cargo build --release --manifest-path native/cxtml-validate/Cargo.toml
 native/cxtml-validate/target/release/cxtml-validate examples/delegation-card.xtml --profile delegation --strict
 native/cxtml-validate/target/release/cxtml-validate deck.xml --deck --profile delegation --strict --allow-no-routing
@@ -76,6 +80,7 @@ The reference validator is maintained in Russian; its diagnostics are Russian, a
 
 ## Status
 
-cXTML/1.0, released 2026-10-03 as `v1.0.0`. Global upgrade 2026-12-28 (literal-aware dialect detection and native
-Rust validator/codec). Code is licensed under Apache-2.0; specification text and corpus are licensed under CC-BY-4.0.
-Full license texts are in `LICENSES/Apache-2.0.txt` and `LICENSES/CC-BY-4.0.txt` (scope: `LICENSE`).
+cXTML/1.0, released 2026-10-03 as `v1.0.0`. Global upgrade 2026-12-28 (literal-aware dialect detection, native
+Rust validator/codec, adoption guide and formal parser models). Code is licensed under Apache-2.0; specification text
+and corpus are licensed under CC-BY-4.0. Full license texts are in `LICENSES/Apache-2.0.txt` and
+`LICENSES/CC-BY-4.0.txt` (scope: `LICENSE`).

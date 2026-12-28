@@ -1,0 +1,22 @@
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+
+use Rattle.cxtml_parser.crate.needs as needs
+
+pub close_admitted {𝓁} : needs.close_admitted-needs {𝓁}
+close_admitted = record { returns = λ known. grind_qf }
+
+pub depth_step {𝓁} : needs.depth_step-needs {𝓁}
+depth_step = record { returns = λ known. grind_qf }
+
+pub open_tag_admitted {𝓁} : needs.open_tag_admitted-needs {𝓁}
+open_tag_admitted = record { returns = λ known. grind_qf }
+
+pub text_allowed {𝓁} : needs.text_allowed-needs {𝓁}
+text_allowed = record { returns = λ known. grind_qf }
+
+pub eom_admitted {𝓁} : needs.eom_admitted-needs {𝓁}
+eom_admitted = record { returns = λ known. grind_qf }
+
+pub parser_accepted {𝓁} : needs.parser_accepted-needs {𝓁}
+parser_accepted = record { returns = λ known. grind_qf }

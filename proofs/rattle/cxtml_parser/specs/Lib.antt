@@ -1,0 +1,46 @@
+from Prim.Native.Nat use ℕ, ◌+◌, ◌-◌
+from native.Bool use eqb, ltb
+from std.Bool use Bool, true, false, cond, not, ◌&&◌, ◌||◌
+
+-- Parser admission predicates for the cXTML token-event model (strict card profile).
+-- Tags are abstract IDs; depth is the open-element stack length.
+
+-- Close is admitted only when the stack is non-empty and the tag matches the open tag.
+abbrev pub closeAdmitted : ℕ → ℕ → ℕ → Bool
+closeAdmitted depth open_tag close_tag =
+    (not (eqb depth 0)) && (eqb open_tag close_tag)
+
+-- Stack-depth transition: event 0 opens (+1, ceiling max_depth), event 1 closes (-1),
+-- any other event keeps depth. 255 is absorbing error.
+abbrev pub depthStep : ℕ → ℕ → ℕ → ℕ
+depthStep depth event max_depth =
+    cond (eqb event 0)
+      (cond (ltb depth max_depth) (depth + 1) 255)
+      (cond (eqb event 1)
+        (cond (eqb depth 0) 255 (depth - 1))
+        depth)
+
+-- Opening a tag is admitted iff: root is not closed, not a second root from an empty stack,
+-- depth below the ceiling, and not the root tag nested inside itself.
+abbrev pub openTagAdmitted : ℕ → ℕ → ℕ → ℕ → ℕ → Bool
+openTagAdmitted root_seen root_closed depth max_depth same_as_root =
+    (eqb root_closed 0)
+    && (not ((eqb depth 0) && (eqb root_seen 1)))
+    && (ltb depth max_depth)
+    && (not ((ltb 0 depth) && (eqb same_as_root 1)))
+
+-- Strict card text placement: preamble text (depth 0, root not closed) and section text
+-- (depth >= 2) are allowed; text directly inside the root (depth 1) and after root close fail.
+abbrev pub textAllowed : ℕ → ℕ → Bool
+textAllowed depth root_closed =
+    cond (eqb depth 0) (eqb root_closed 0) (not (eqb depth 1))
+
+-- End-of-message is admitted once, after a single closed root and an empty stack.
+abbrev pub eomAdmitted : ℕ → ℕ → ℕ → ℕ → Bool
+eomAdmitted depth root_seen root_closed eom_seen =
+    (eqb eom_seen 0) && (eqb depth 0) && (eqb root_seen 1) && (eqb root_closed 1)
+
+-- Accepted parser state: no failure, root seen and closed, empty stack.
+abbrev pub parserAccepted : ℕ → ℕ → ℕ → ℕ → Bool
+parserAccepted depth root_seen root_closed failed =
+    (eqb failed 0) && (eqb root_seen 1) && (eqb root_closed 1) && (eqb depth 0)

@@ -1,0 +1,52 @@
+#![dialect(Rust)]
+
+/// Close is admitted only when the stack is non-empty and the tag matches the open tag.
+pub fn close_admitted(depth: u8, open_tag: u8, close_tag: u8) -> bool
+    ensures { result ≡ specs.closeAdmitted depth open_tag close_tag }
+{
+    depth != 0 && open_tag == close_tag
+}
+
+/// Stack-depth transition with absorbing error 255.
+pub fn depth_step(depth: u8, event: u8, max_depth: u8) -> u8
+    ensures { result ≡ specs.depthStep depth event max_depth }
+{
+    if event == 0 {
+        if depth < max_depth { depth + 1 } else { 255 }
+    } else if event == 1 {
+        if depth == 0 { 255 } else { depth - 1 }
+    } else {
+        depth
+    }
+}
+
+/// Opening a tag obeys single-root, depth-ceiling and no-self-nesting rules.
+pub fn open_tag_admitted(root_seen: u8, root_closed: u8, depth: u8, max_depth: u8, same_as_root: u8) -> bool
+    ensures { result ≡ specs.openTagAdmitted root_seen root_closed depth max_depth same_as_root }
+{
+    root_closed == 0
+        && !(depth == 0 && root_seen == 1)
+        && depth < max_depth
+        && !(0 < depth && same_as_root == 1)
+}
+
+/// Strict card placement rule for text and literal content.
+pub fn text_allowed(depth: u8, root_closed: u8) -> bool
+    ensures { result ≡ specs.textAllowed depth root_closed }
+{
+    if depth == 0 { root_closed == 0 } else { depth != 1 }
+}
+
+/// End-of-message is admitted once after a closed root.
+pub fn eom_admitted(depth: u8, root_seen: u8, root_closed: u8, eom_seen: u8) -> bool
+    ensures { result ≡ specs.eomAdmitted depth root_seen root_closed eom_seen }
+{
+    eom_seen == 0 && depth == 0 && root_seen == 1 && root_closed == 1
+}
+
+/// Accepted state: no failure, one closed root, empty stack.
+pub fn parser_accepted(depth: u8, root_seen: u8, root_closed: u8, failed: u8) -> bool
+    ensures { result ≡ specs.parserAccepted depth root_seen root_closed failed }
+{
+    failed == 0 && root_seen == 1 && root_closed == 1 && depth == 0
+}

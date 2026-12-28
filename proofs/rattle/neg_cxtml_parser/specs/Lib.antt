@@ -1,0 +1,10 @@
+from Prim.Native.Nat use ℕ
+from native.Bool use eqb, ltb
+from std.Bool use Bool, true, false, cond, not, ◌&&◌, ◌||◌
+
+-- FALSE SPEC (negative control): opening is permitted after the root is already closed.
+abbrev pub openTagAdmitted : ℕ → ℕ → ℕ → ℕ → ℕ → Bool
+openTagAdmitted root_seen root_closed depth max_depth same_as_root =
+    (not ((eqb depth 0) && (eqb root_seen 1)))
+    && (ltb depth max_depth)
+    && (not ((ltb 0 depth) && (eqb same_as_root 1)))

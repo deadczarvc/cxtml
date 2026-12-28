@@ -1,5 +1,21 @@
 # Changelog
 
+## Global upgrade (2026-12-28, `v1.2.0`)
+
+- Adoption kit: `docs/INTEGRATIONS.md` documents the three invariants an external parser/renderer must keep
+  (literal regions first, escaped spellings round-trip, K3 token-mode separation), a per-parser-type checklist and
+  the reference CLI/corpus; observed external implementations are recorded as token-only XTML. [F/A: spec sections
+  1.6-1.8, native validator/codec and dialect tool in this repository.]
+- Formal parser models published under `proofs/`: Lean 4 `CxtmlParser.lean` with 15 theorems over token events
+  (single closed root, absorbing failure/EOM, close-tag match, depth ceiling, second-root rejection, strict-card
+  text placement, `literal_is_text`, depth-bound preservation; axioms only `propext`, `Classical.choice`,
+  `Quot.sound`, no `sorryAx`), plus Rattle `cxtml_parser` contracts/theorem/typing all passing and negative
+  control `neg_cxtml_parser` theorem failing with a counterexample. Scope is the token-event model; byte-level
+  parity remains covered by the differentials below. [F/A: `lean proofs/lean/CxtmlParser.lean`; Rattle logs.]
+- Mirror history: `validator/SNAPSHOT.md` records the historical substitution-map fingerprint
+  `38cc3fab...29cbf` from commits `7b9e101`/`2118011`/`f4205e4` and why commit `038b959` set it to `null`;
+  `tools/verify_substitution_map.py` checks a recovered map candidate against that fingerprint.
+
 ## Global upgrade maintenance (2026-12-28, `v1.1.2`)
 
 - Native deck `--log FILE` JSONL parity with `cxtml_deck.py --log`: the record carries `profile`, `strict`, `cards`,

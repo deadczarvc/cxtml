@@ -1,0 +1,7 @@
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+
+use Rattle.neg_cxtml_parser.crate.needs as needs
+
+pub open_tag_admitted {𝓁} : needs.open_tag_admitted-needs {𝓁}
+open_tag_admitted = record { returns = λ known. grind_qf }
